@@ -1,8 +1,12 @@
 # Credenciales: NUNCA se suben
+.streamlit/secrets.toml
 token*.txt
 .env
-.streamlit/secrets.toml
+# Datos descargados: no se suben al repositorio
+data/
+*.csv
 # Entorno y basura de Python
+venv/
 .venv/
 __pycache__/
 *.pyc

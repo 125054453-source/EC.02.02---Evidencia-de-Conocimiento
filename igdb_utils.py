@@ -3,9 +3,7 @@ igdb_utils.py
 Funciones de datos y gráficas del dashboard (no dependen de Streamlit, así se
 pueden probar por separado). Fuente: API de IGDB (Internet Game Database, Twitch).
 """
-import json
 import time
-from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -15,18 +13,13 @@ from matplotlib.figure import Figure
 # Paleta del curso
 GRIS = "#B9C3D1"
 AZUL = "#1C4C9A"
-ROJO = "#B2182B"
+NARANJA = "#E69F00"
 
 URL_TOKEN_TWITCH = "https://id.twitch.tv/oauth2/token"
 URL_GAMES = "https://api.igdb.com/v4/games"
 
 
 # ─── Datos ────────────────────────────────────────────────────────────────
-def cargar_json(ruta):
-    with open(ruta, "r", encoding="utf-8") as f:
-        return json.load(f)
-
-
 def preparar(juegos):
     """Lista de juegos (JSON de IGDB) -> tabla limpia lista para graficar."""
     df = pd.DataFrame(juegos)
@@ -73,12 +66,6 @@ def descargar_api(client_id, client_secret, objetivo=240, tam_pagina=120):
         offset += tam_pagina
         time.sleep(0.3)  # límite: 4 peticiones por segundo
     return juegos
-
-
-def guardar_json(juegos, ruta):
-    Path(ruta).parent.mkdir(parents=True, exist_ok=True)
-    with open(ruta, "w", encoding="utf-8") as f:
-        json.dump(juegos, f, ensure_ascii=False, indent=2)
 
 
 # ─── Gráficas (cada una devuelve (figura, lectura) o None si no hay datos) ─
@@ -162,8 +149,8 @@ def fig_evolucion(df, min_juegos=5):
     fig, ax = _fig(9, 4.5)
     ax.plot(g.index, g["mean"], color=GRIS, linewidth=1.5)
     ax.plot(g.index, g["mean"], "o", color=GRIS)
-    ax.plot(a_min, g.loc[a_min, "mean"], "o", color=AZUL, markersize=9)
-    ax.plot(a_max, g.loc[a_max, "mean"], "o", color=ROJO, markersize=9)
+    ax.plot(a_min, g.loc[a_min, "mean"], "o", color=NARANJA, markersize=9)
+    ax.plot(a_max, g.loc[a_max, "mean"], "o", color=AZUL, markersize=9)
     ax.xaxis.set_major_locator(__import__("matplotlib").ticker.MaxNLocator(integer=True))
     ax.set_title(f"Promedio más alto en {a_max} ({g.loc[a_max, 'mean']:.0f}) y más "
                  f"bajo en {a_min} ({g.loc[a_min, 'mean']:.0f})", fontsize=11)
